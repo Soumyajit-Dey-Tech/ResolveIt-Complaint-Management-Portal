@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line, CartesianGrid } from 'recharts';
-import { useReveal } from '../hooks/useReveal';
 
 function badgeClass(s) {
   const map = { 'Received': 'received', 'Assigned': 'assigned', 'In Progress': 'inprogress', 'Awaiting User Information': 'awaiting', 'Resolved': 'resolved', 'Reopened': 'reopened', 'Closed': 'closed', 'Rejected': 'rejected' };
@@ -36,7 +35,6 @@ export default function AdminDashboard() {
     finally { setLoading(false); }
   };
   useEffect(() => { loadAll(); }, []);
-  useReveal('.reveal', [loading]);
   useEffect(() => {
     if (!autoRefresh) return;
     const t = setInterval(loadAll, 30000);

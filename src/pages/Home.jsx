@@ -1,13 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { gsap } from 'gsap';
 import { useReveal } from '../hooks/useReveal';
-import { splitTextReveal, magnetic, tilt3D, parallax, staggerEntrance } from '../lib/heavyAnimations';
-import { lazy, Suspense } from 'react';
-const Hero3D = lazy(() => import('../components/Hero3D'));
 import { api } from '../api';
-
-const STEPS = ['Received', 'Assigned', 'In Progress', 'Resolved'];
 
 export default function Home() {
   const [stats, setStats] = useState(null);
@@ -20,34 +14,14 @@ export default function Home() {
   useEffect(() => {
     if (location.hash) {
       const el = document.querySelector(location.hash);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      if (el) el.scrollIntoView({ behavior: 'auto' });
     }
   }, [location.hash]);
-  useEffect(() => {
-    if (!heroRef.current) return;
-    const ctx = gsap.context(() => {
-      const h1 = heroRef.current.querySelector('h1');
-      if (h1) splitTextReveal(h1, { delay: 0.2 });
-      gsap.fromTo(heroRef.current.querySelectorAll('.hero-anim'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.15, ease: 'power3.out', delay: 0.6 });
-      // magnetic buttons
-      heroRef.current.querySelectorAll('.btn').forEach((b) => magnetic(b, 0.25));
-    }, heroRef);
-    return () => ctx.revert();
-  }, []);
-
-  useEffect(() => {
-    // 3D tilt on cards
-    const cards = document.querySelectorAll('.card.reveal');
-    const cleanups = Array.from(cards).map((c) => tilt3D(c, 12));
-    // stagger entrance for grids
-    document.querySelectorAll('.grid').forEach((g) => staggerEntrance(g, '.card', {}));
-    return () => cleanups.forEach((fn) => fn && fn());
-  }, [stats]);
 
   return (
     <div>
       <section style={{ padding: '72px 0 48px' }}>
-        <div className="container" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 48, alignItems: 'center' }}>
+        <div className="container" style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 48, alignItems: 'center' }}>
           <div ref={heroRef}>
             <h1 className="hero-anim" style={{ fontSize: 46, lineHeight: 1.1, letterSpacing: '-1.5px', margin: '0 0 18px', fontWeight: 700 }}>
               Speak up. We’ll take it from here.
@@ -60,9 +34,6 @@ export default function Home() {
               <Link to="/track" className="btn btn-secondary">Track Your Complaint</Link>
             </div>
           </div>
-          <Suspense fallback={<div style={{ height: 420, display: 'grid', placeItems: 'center' }}><span className="spinner" /></div>}>
-            <Hero3D />
-          </Suspense>
         </div>
       </section>
 
