@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Diagrams</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+body { margin: 0; background: #fff; font-family: sans-serif; padding: 20px; }
+h2 { color: #24483F; margin-top: 30px; }
+.mermaid { margin: 20px 0; }
+</style>
+</head>
+<body>
+<h2>1. Use Case Diagram</h2>
+<div class="mermaid">
+graph LR
+  U((User))
+  S((Staff))
+  A((Admin))
+  subgraph Portal
+    UC1[Register and Login]
+    UC2[Submit Complaint]
+    UC3[Track Complaint]
+    UC4[View History]
+    UC5[Add Feedback]
+    UC6[View Assigned]
+    UC7[Update Status]
+    UC8[Add Resolution]
+    UC9[Reassign]
+    UC10[Manage Users]
+    UC11[Manage Departments]
+    UC12[Assign Complaints]
+    UC13[Reports and Analytics]
+    UC14[Export Data]
+  end
+  U --> UC1
+  U --> UC2
+  U --> UC3
+  U --> UC4
+  U --> UC5
+  S --> UC1
+  S --> UC6
+  S --> UC7
+  S --> UC8
+  S --> UC9
+  A --> UC1
+  A --> UC10
+  A --> UC11
+  A --> UC12
+  A --> UC13
+  A --> UC14
+</div>
+
+<h2>2. DFD Level 0 - Context</h2>
+<div class="mermaid">
+flowchart LR
+  U[User]
+  S[Staff]
+  Ad[Admin]
+  P((ResolveIT Portal))
+  Ext[(Email and SMS)]
+  U -- Complaint details --> P
+  P -- Status updates --> U
+  S -- Status updates --> P
+  P -- Assigned complaints --> S
+  Ad -- Management --> P
+  P -- Analytics and exports --> Ad
+  P --> Ext
+</div>
+
+<h2>3. DFD Level 1</h2>
+<div class="mermaid">
+flowchart TD
+  U[User]
+  S[Staff]
+  Ad[Admin]
+  P1((1.0 Auth))
+  P2((2.0 Submission))
+  P3((3.0 Routing))
+  P4((4.0 Management))
+  P5((5.0 Notifications))
+  P6((6.0 Reporting))
+  D1[(Users)]
+  D2[(Complaints)]
+  D3[(Departments)]
+  D4[(Status History)]
+  D5[(Notifications)]
+  D6[(Audit Logs)]
+  U --> P1
+  P1 <--> D1
+  U --> P2
+  P2 --> P3
+  P3 <--> D2
+  P3 <--> D3
+  P2 --> D4
+  S --> P4
+  P4 <--> D2
+  P4 --> D4
+  P2 --> P5
+  P4 --> P5
+  P5 --> D5
+  P5 --> U
+  P5 --> S
+  Ad --> P6
+  P6 <--> D1
+  P6 <--> D2
+  P6 <--> D3
+  P6 --> D6
+  P6 --> Ad
+</div>
+
+<h2>4. ER Diagram</h2>
+<div class="mermaid">
+erDiagram
+  USERS ||--o{ COMPLAINTS : submits
+  USERS ||--o{ NOTIFICATIONS : receives
+  DEPARTMENTS ||--o{ COMPLAINTS : handles
+  COMPLAINTS ||--o{ COMPLAINT_STATUS_HISTORY : has
+  COMPLAINTS ||--o{ COMPLAINT_COMMENTS : has
+  COMPLAINTS ||--o{ ATTACHMENTS : has
+  COMPLAINTS ||--o{ FEEDBACK : receives
+  COMPLAINTS }o--|| DEPARTMENTS : assigned_to
+  COMPLAINTS }o--|| USERS : created_by
+  USERS {
+    int id PK
+    string email
+    string name
+    string role
+    int department_id FK
+  }
+  DEPARTMENTS {
+    int id PK
+    string name
+    string description
+  }
+  COMPLAINTS {
+    int id PK
+    string reference_number
+    string title
+    string description
+    string category
+    string priority
+    string status
+    int creator_id FK
+    int department_id FK
+    int assigned_officer_id FK
+    datetime created_at
+    datetime updated_at
+    datetime due_date
+  }
+  COMPLAINT_STATUS_HISTORY {
+    int id PK
+    int complaint_id FK
+    string old_status
+    string new_status
+    int changed_by FK
+    datetime created_at
+  }
+  COMPLAINT_COMMENTS {
+    int id PK
+    int complaint_id FK
+    int user_id FK
+    string content
+    boolean is_internal
+    datetime created_at
+  }
+  ATTACHMENTS {
+    int id PK
+    int complaint_id FK
+    string filename
+    string original_name
+    string mime_type
+    int size
+  }
+  NOTIFICATIONS {
+    int id PK
+    int user_id FK
+    string type
+    string title
+    string message
+    boolean read
+    datetime created_at
+  }
+  FEEDBACK {
+    int id PK
+    int complaint_id FK
+    int user_id FK
+    int rating
+    string comments
+    datetime created_at
+  }
+  AUDIT_LOGS {
+    int id PK
+    int user_id FK
+    string action
+    string entity_type
+    int entity_id
+    datetime created_at
+  }
+</div>
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+</body>
+</html>

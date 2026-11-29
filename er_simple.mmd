@@ -1,0 +1,31 @@
+﻿erDiagram
+  USERS ||--o{ COMPLAINTS : submits
+  DEPARTMENTS ||--o{ COMPLAINTS : handles
+  COMPLAINTS ||--o{ COMPLAINT_STATUS_HISTORY : has
+  COMPLAINTS ||--o{ COMPLAINT_COMMENTS : has
+  COMPLAINTS ||--o{ ATTACHMENTS : has
+  COMPLAINTS ||--o{ FEEDBACK : receives
+  COMPLAINTS }o--|| DEPARTMENTS : assigned_to
+  COMPLAINTS }o--|| USERS : created_by
+  USERS {
+    int id PK
+    string email
+    string name
+    string role
+    int department_id FK
+  }
+  DEPARTMENTS {
+    int id PK
+    string name
+  }
+  COMPLAINTS {
+    int id PK
+    string reference_number
+    string title
+    string category
+    string priority
+    string status
+    int creator_id FK
+    int department_id FK
+    datetime created_at
+  }

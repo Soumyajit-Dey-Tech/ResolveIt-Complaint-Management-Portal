@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ER Diagram</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+body { margin: 0; background: #fff; font-family: sans-serif; }
+.mermaid { padding: 20px; }
+</style>
+</head>
+<body>
+<div class="mermaid">
+erDiagram
+  USERS ||--o{ COMPLAINTS : submits
+  USERS ||--o{ NOTIFICATIONS : receives
+  USERS ||--o{ COMPLAINT_COMMENTS : writes
+  USERS ||--o{ AUDIT_LOGS : performs
+  USERS ||--o{ COMPLAINT_WATCHERS : watches
+  USERS ||--o{ COMPLAINT_VOTES : votes
+  USERS ||--o{ FEEDBACK : gives
+  USERS }o--|| DEPARTMENTS : belongs_to
+  DEPARTMENTS ||--o{ COMPLAINTS : handles
+  DEPARTMENTS ||--o{ USERS : has
+  COMPLAINTS ||--o{ COMPLAINT_STATUS_HISTORY : has
+  COMPLAINTS ||--o{ COMPLAINT_COMMENTS : has
+  COMPLAINTS ||--o{ ATTACHMENTS : has
+  COMPLAINTS ||--o{ COMPLAINT_ASSIGNMENTS : has
+  COMPLAINTS ||--o{ NOTIFICATIONS : triggers
+  COMPLAINTS ||--o{ COMPLAINT_WATCHERS : watched_by
+  COMPLAINTS ||--o{ COMPLAINT_VOTES : voted_by
+  COMPLAINTS ||--o{ FEEDBACK : receives
+  COMPLAINTS }o--|| DEPARTMENTS : assigned_to
+  COMPLAINTS }o--|| USERS : created_by
+  COMPLAINTS }o--o| USERS : assigned_officer
+  COMPLAINT_COMMENTS ||--o{ COMMENT_REPLIES : has
+  COMPLAINT_COMMENTS ||--o{ COMMENT_REACTIONS : has
+  TAGS ||--o{ COMPLAINT_TAGS : applied
+  COMPLAINTS ||--o{ COMPLAINT_TAGS : tagged
+  USERS {
+    int id PK
+    string email
+    string name
+    string role
+    int department_id FK
+    string password_hash
+  }
+  DEPARTMENTS {
+    int id PK
+    string name
+    string description
+  }
+  COMPLAINTS {
+    int id PK
+    string reference_number
+    string title
+    string description
+    string category
+    string priority
+    string status
+    string location
+    int creator_id FK
+    int department_id FK
+    int assigned_officer_id FK
+    string resolution_details
+    datetime created_at
+    datetime updated_at
+    datetime due_date
+    int escalated
+  }
+  COMPLAINT_STATUS_HISTORY {
+    int id PK
+    int complaint_id FK
+    string old_status
+    string new_status
+    int changed_by FK
+    string remarks
+    datetime created_at
+  }
+  COMPLAINT_COMMENTS {
+    int id PK
+    int complaint_id FK
+    int user_id FK
+    string content
+    boolean is_internal
+    datetime created_at
+  }
+  ATTACHMENTS {
+    int id PK
+    int complaint_id FK
+    string filename
+    string original_name
+    string mime_type
+    int size
+    string path
+  }
+  NOTIFICATIONS {
+    int id PK
+    int user_id FK
+    string type
+    string title
+    string message
+    string link
+    boolean read
+    datetime created_at
+  }
+  FEEDBACK {
+    int id PK
+    int complaint_id FK
+    int user_id FK
+    int rating
+    string comments
+    datetime created_at
+  }
+  AUDIT_LOGS {
+    int id PK
+    int user_id FK
+    string action
+    string entity_type
+    int entity_id
+    string details
+    datetime created_at
+  }
+</div>
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+</script>
+</body>
+</html>
